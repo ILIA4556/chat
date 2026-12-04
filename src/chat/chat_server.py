@@ -1,6 +1,8 @@
 import logging
 import socket
 import threading
+from threading import Thread
+import time
 
 prefix = "/"
 commands_list = {"help"}
@@ -15,17 +17,21 @@ client_usernames = {}
 def handle_client(client):
     try:
         client.send("Введите свое имя: ".encode("utf-8"))
-        username = client.recv(1024).decode("utf-8")
-        while username in client_usernames:
-            client.send("Имя пользователя уже занято!")
-            username = client.recv(1024).decode("utf-8")
+        username = client.recv(2048).decode("utf-8")
+        while username in client_usernames.values() or username.lower() == "server" or username.lower() == "admin" or username.lower() == "moderator":
+            client.send("Имя пользователя уже занято!".encode('utf-8'))
+            username = client.recv(2048).decode("utf-8")
         client_usernames[client] = username
-        broadcast(f"{username} connected")
+        client_connections.append(client)
+        broadcast("Server",f"{username} connected")
         logging.info(f"{username} connected")
+        print(f"{username} connected")
         client.send("Welcome!".encode("utf-8"))
         while True:
-            message = client.recv(1024).decode("utf-8")
-            broadcast(message=message)
+            message = client.recv(2048).decode("utf-8")
+            broadcast(client_usernames[client],message=message)
+            logging.info(f"Recieved message: {message}")
+            print(username,":",message)
     except:
         remove(client)
 
@@ -35,14 +41,25 @@ def remove(client):
         username = client_usernames[client]
         del client_usernames[client]
         client.close()
-        broadcast(f"{username} disconected")
+        broadcast("Server",f"{username} disconected")
         logging.info(f"{username} disconected")
+        print((f"{username} disconected"))
 
-def broadcast(message):
+def broadcast(username,message):
     for client in client_connections:
         try:
-            client.send(message.encode("UTF-8"))
+            if not client_usernames[client] == username:
+                client.send("<".encode("UTF-8") + username.encode("UTF-8") + ">".encode("UTF-8") +" :".encode("UTF-8") + message.encode("UTF-8"))
+                logging.info(f"broadcasted to {client}")
         except:
             remove(client)
+
+while True:
+    client,adress = server_socket.accept()
+    logging.info(f"Connected to {adress}")
+    client_thread = Thread(target=handle_client,args=(client,))
+    client_thread.start()
+
+
 
 
