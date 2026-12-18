@@ -44,8 +44,8 @@ def handle_client(client):
         logging.info(f"{username} connected")
         print(f"{username} connected")
         client.send("Welcome!".encode("utf-8"))
-        if username == "1":
-            client_permisions[client] = PERMISION_OP
+        # if username == "1":
+        #     client_permisions[client] = PERMISION_OP
         while True:
             message = client.recv(2048).decode("utf-8")
             parse_command(client,message)
