@@ -1,12 +1,11 @@
 import logging
 import socket
 import tkinter as tk
-import threading
 from threading import Thread
 
 logging.basicConfig(filename="client.log",level=logging.INFO,format="%(asctime)s [%(levelname)s]: %(message)s")
 client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-server_host = "192.168.31.122"
+server_host = input("Connect to server: ")
 server_port = 12345
 server_adress = (server_host,server_port)
 
